@@ -4,20 +4,81 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "developers")
+
 public class Developer {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "name",
+            nullable = false, // NOT NULL constraint
+            length = 100)        // VARCHAR(100)
     private String name;
+
+    @Column(name = "email",
+            nullable = false,
+            unique = true, // Unique constraint (alternative to @Table uniqueConstraints)
+            length = 255)
     private String email;
+
+    @Column(name = "phone_number",
+            nullable = false,
+            unique = true)
     private String phoneNumber;
+
+    @Column(name = "bio",
+            length = 1000)       // VARCHAR(1000), nullable by default
     private String bio;
+
     private String city;
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "developer_skills",
+            joinColumns = @JoinColumn(name = "developer_id"))
     private List<String> skills;
+
+    @Column(name = "linkedin_url",
+            unique = true)
     private String linkedInURL;
+
+    @Column(name = "github_url",
+            unique = true)
     private String githubInURL;
+
     private Double yearsOfExperience;
+
+    @Column (name = "created_at")
     private LocalDateTime createdAt;
 
+    @Column (name="updated_at")
+    private LocalDateTime updatedAt;
 
+    @PrePersist void onCreate(){
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
+
+    }
+
+    @PreUpdate 
+    protected void onUpdate(){
+        this.updatedAt = LocalDateTime.now();
+    }
     public Developer() {
         createdAt = LocalDateTime.now();
     }

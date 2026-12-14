@@ -2,20 +2,16 @@
 package com.devconnect.DevConnect.controller;
 
 import java.util.List;
+import java.util.Map;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import com.devconnect.DevConnect.model.Project;
+import com.devconnect.DevConnect.dto.project.CreateProjectRequestDTO;
+import com.devconnect.DevConnect.dto.project.ProjectResponseDTO;
 import com.devconnect.DevConnect.service.ProjectService;
 
 @RestController
@@ -24,26 +20,27 @@ public class ProjectController {
 
     private final ProjectService projectService;
 
-    // Constructor injection
     public ProjectController(ProjectService projectService) {
         this.projectService = projectService;
     }
 
     // 1. GET all projects
     @GetMapping
-    public ResponseEntity<List<Project>> getAllProjects() {
+    public ResponseEntity<List<ProjectResponseDTO>> getAllProjects() {
 
-        List<Project> projects = projectService.getAllProjects();
+        List<ProjectResponseDTO> projects =
+                projectService.getAllProjects();
 
         return ResponseEntity.ok(projects);
     }
 
-    // 2. GET all projects for a developer
+    // 2. GET projects for a developer
     @GetMapping("/developer/{developerId}")
-    public ResponseEntity<List<Project>> getAllProjectsForDeveloper(
-            @PathVariable Long developerId) {
+    public ResponseEntity<List<ProjectResponseDTO>>
+            getAllProjectsForDeveloper(
+                    @PathVariable Long developerId) {
 
-        List<Project> projects =
+        List<ProjectResponseDTO> projects =
                 projectService.getAllProjectsForDeveloper(developerId);
 
         return ResponseEntity.ok(projects);
@@ -51,10 +48,15 @@ public class ProjectController {
 
     // 3. CREATE project
     @PostMapping
-    public ResponseEntity<Project> createProject(
-            @RequestBody Project project) {
+    public ResponseEntity<ProjectResponseDTO> createProject(
+            @Valid @RequestBody CreateProjectRequestDTO requestDTO) {
 
-        Project createdProject = projectService.createProject(project);
+        ProjectResponseDTO createdProject =
+                projectService.createProject(requestDTO);
+
+        if (createdProject == null) {
+            return ResponseEntity.notFound().build();
+        }
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -63,12 +65,12 @@ public class ProjectController {
 
     // 4. COMPLETE UPDATE (PUT)
     @PutMapping("/{id}")
-    public ResponseEntity<Project> updateProject(
+    public ResponseEntity<ProjectResponseDTO> updateProject(
             @PathVariable Long id,
-            @RequestBody Project project) {
+            @Valid @RequestBody CreateProjectRequestDTO requestDTO) {
 
-        Project updatedProject =
-                projectService.updateProject(id, project);
+        ProjectResponseDTO updatedProject =
+                projectService.updateProject(id, requestDTO);
 
         if (updatedProject == null) {
             return ResponseEntity.notFound().build();
@@ -79,12 +81,16 @@ public class ProjectController {
 
     // 5. PARTIAL UPDATE (PATCH)
     @PatchMapping("/{id}")
-    public ResponseEntity<Project> partialUpdateProject(
+    public ResponseEntity<ProjectResponseDTO> partialUpdateProject(
             @PathVariable Long id,
-            @RequestBody Project project) {
+            @RequestBody Map<String, Object> updatedValues) {
 
-        Project updatedProject =
-                projectService.partialUpdateProject(id, project);
+        if (updatedValues == null || updatedValues.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        ProjectResponseDTO updatedProject =
+                projectService.partialUpdateProject(id, updatedValues);
 
         if (updatedProject == null) {
             return ResponseEntity.notFound().build();

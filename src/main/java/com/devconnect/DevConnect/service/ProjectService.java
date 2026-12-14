@@ -2,25 +2,33 @@
 package com.devconnect.DevConnect.service;
 
 import java.util.List;
+import java.util.Map;
 
-import com.devconnect.DevConnect.model.Project;
+import com.devconnect.DevConnect.dto.project.CreateProjectRequestDTO;
+import com.devconnect.DevConnect.dto.project.ProjectResponseDTO;
 
 public interface ProjectService {
 
     // Get all projects
-    List<Project> getAllProjects();
+    List<ProjectResponseDTO> getAllProjects();
 
-    // Get all projects of a particular developer
-    List<Project> getAllProjectsForDeveloper(Long developerId);
+    // Get projects owned by or joined by a developer
+    List<ProjectResponseDTO> getAllProjectsForDeveloper(Long developerId);
 
     // Create a project
-    Project createProject(Project project);
+    ProjectResponseDTO createProject(CreateProjectRequestDTO requestDTO);
 
     // Complete update
-    Project updateProject(Long projectId, Project project);
+    ProjectResponseDTO updateProject(
+            Long projectId,
+            CreateProjectRequestDTO requestDTO
+    );
 
     // Partial update
-    Project partialUpdateProject(Long projectId, Project project);
+    ProjectResponseDTO partialUpdateProject(
+            Long projectId,
+            Map<String, Object> updatedValues
+    );
 
     // Delete a project
     boolean deleteProject(Long projectId);

@@ -1,50 +1,78 @@
-
 package com.devconnect.DevConnect.model;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "projects")
 public class Project {
 
-    private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long projectId;
+
+    @Column(
+            name = "title",
+            nullable = false)
     private String title;
+
+    @Column(
+            name = "description",
+            nullable = false)
     private String description;
-    private List<String> technologies = new ArrayList<>();
-    private String githubURL;
-    private String liveURL;
-    private Long developerId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private ProjectStatus status;
+
+    // Many to One with owners is defined.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id", nullable = false)
+    private Developer owner;
+
+    @OneToMany(mappedBy = "project", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private List<ProjectMember> members = new ArrayList<>();
+
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    public Project() {
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
+
+    @PrePersist
+    public void onCreate() {
         this.createdAt = LocalDateTime.now();
-        this.technologies = new ArrayList<>();
+        this.updatedAt = this.createdAt;
     }
 
-    public Project(Long id, String title, String description,
-                   List<String> technologies, String githubURL,
-                   String liveURL, Long developerId) {
-
-        this.id = id;
-        this.title = title;
-        this.description = description;
-        this.technologies = technologies == null
-                ? new ArrayList<>()
-                : new ArrayList<>(technologies);
-        this.githubURL = githubURL;
-        this.liveURL = liveURL;
-        this.developerId = developerId;
-        this.createdAt = LocalDateTime.now();
+    @PreUpdate
+    public void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
     }
 
-    // Getters and Setters
-
-    public Long getId() {
-        return id;
+    public Long getProjectId() {
+        return projectId;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public void setProjectId(Long projectId) {
+        this.projectId = projectId;
     }
 
     public String getTitle() {
@@ -63,45 +91,38 @@ public class Project {
         this.description = description;
     }
 
-    public List<String> getTechnologies() {
-        return technologies;
+    public ProjectStatus getStatus() {
+        return status;
     }
 
-    public void setTechnologies(List<String> technologies) {
-        this.technologies = technologies == null
-                ? new ArrayList<>()
-                : new ArrayList<>(technologies);
-    }
-
-    public String getGithubURL() {
-        return githubURL;
-    }
-
-    public void setGithubURL(String githubURL) {
-        this.githubURL = githubURL;
-    }
-
-    public String getLiveURL() {
-        return liveURL;
-    }
-
-    public void setLiveURL(String liveURL) {
-        this.liveURL = liveURL;
-    }
-
-    public Long getDeveloperId() {
-        return developerId;
-    }
-
-    public void setDeveloperId(Long developerId) {
-        this.developerId = developerId;
+    public void setStatus(ProjectStatus status) {
+        this.status = status;
     }
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public Project() {
+    } // No Arg Constructor required by Spring JPA
+
+    public Developer getOwner() {
+        return owner;
+    }
+
+    public void setOwner(Developer owner) {
+        this.owner = owner;
+    }
+
+    public List<ProjectMember> getMembers() {
+        return members;
+    }
+
+    public void setMembers(List<ProjectMember> members) {
+        this.members = members;
     }
 }
